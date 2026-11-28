@@ -183,7 +183,7 @@ jobs:
           fi
           uv pip install -e ".[${{ matrix.extras || 'export-base,export-openvino,solutions' }}]" \
             $torch aiohttp pytest-cov pytest-xdist "git+https://github.com/ultralytics/CLIP.git" \
-            ${{ matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && 'faster-coco-eval' || '' }} \
+            ${{ matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && '"ultrafast-pycocotools>=0.1.15"' || '' }} \
             --torch-backend cpu
       - name: Check environment
         run: |
@@ -352,7 +352,7 @@ jobs:
             torch="torch==${{ matrix.torch }} torchvision==${{ matrix.torchvision }}"
           fi
           uv pip install -e ".[export-base,export-openvino,solutions${legacy_extra}]" $torch \
-            aiohttp faster-coco-eval mlflow pytest-cov pytest-xdist "git+https://github.com/ultralytics/CLIP.git" \
+            aiohttp "ultrafast-pycocotools>=0.1.15" mlflow pytest-cov pytest-xdist "git+https://github.com/ultralytics/CLIP.git" \
             --torch-backend cpu
       - name: Check environment
         run: |
@@ -539,7 +539,7 @@ jobs:
           retry_delay_seconds: 20
           timeout_minutes: 20
           run: |
-            uv pip install -e ".[export]" pytest pytest-xdist mlflow faster-coco-eval --torch-backend cpu
+            uv pip install -e ".[export]" pytest pytest-xdist mlflow "ultrafast-pycocotools>=0.1.15" --torch-backend cpu
       - name: Check environment
         run: |
           yolo checks
@@ -559,7 +559,7 @@ jobs:
           retry_delay_seconds: 20
           timeout_minutes: 20
           run: |
-            uv pip install -e ".[export]" pytest mlflow faster-coco-eval --torch-backend cpu
+            uv pip install -e ".[export]" pytest mlflow "ultrafast-pycocotools>=0.1.15" --torch-backend cpu
       - name: Check environment
         run: |
           yolo checks

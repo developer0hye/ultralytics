@@ -1,6 +1,7 @@
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
 
 import contextlib
+import json
 import shutil
 import subprocess
 import time
@@ -127,8 +128,10 @@ def test_triton(tmp_path, isolated_model):
     subprocess.call(f"docker kill {container_id}", shell=True)
 
 
-@pytest.mark.skipif(not check_requirements("faster-coco-eval", install=False), reason="faster-coco-eval not installed")
-def test_faster_coco_eval(tmp_path):
+@pytest.mark.skipif(
+    not check_requirements("ultrafast-pycocotools>=0.1.15", install=False), reason="ultrafast-pycocotools not installed"
+)
+def test_ultrafast_pycocotools(tmp_path):
     """Compare native box, mask and keypoint AP on a COCO image with a crowd and people without labeled keypoints."""
     from ultralytics.models.yolo.detect import DetectionValidator
     from ultralytics.models.yolo.pose import PoseValidator
@@ -157,3 +160,32 @@ def test_faster_coco_eval(tmp_path):
             assert native.map > 0
             assert native.map == pytest.approx(reference[f"metrics/mAP50-95({suffix})"], rel=0, abs=3e-16)
             assert native.map50 == pytest.approx(reference[f"metrics/mAP50({suffix})"], rel=0, abs=3e-16)
+
+
+@pytest.mark.skipif(
+    not check_requirements("ultrafast-pycocotools>=0.1.15", install=False), reason="ultrafast-pycocotools not installed"
+)
+def test_convert_coco_rle_masks(tmp_path):
+    """Require equivalent outlines for compressed and uncompressed COCO RLE."""
+    from ultralytics.data.converter import convert_coco
+
+    labels, target = tmp_path / "annotations", tmp_path / "converted"
+    labels.mkdir()
+    data = {"images": [], "annotations": []}
+    for i, counts in enumerate(("733000;", [7, 3, 3, 3, 3, 3, 14])):
+        data["images"].append({"id": i, "height": 6, "width": 6, "file_name": f"{i}.jpg"})
+        data["annotations"].append(
+            {"image_id": i, "category_id": 1, "bbox": [1, 1, 3, 3], "segmentation": {"size": [6, 6], "counts": counts}}
+        )
+    (labels / "instances_val.json").write_text(json.dumps(data), encoding="utf-8")
+    convert_coco(labels, target, use_segments=True)
+
+    result = (target / "labels/val/0.txt").read_text().split()
+    assert result == (target / "labels/val/1.txt").read_text().split()
+    assert result[0] == "0"
+    assert set(zip(result[1::2], result[2::2])) == {
+        ("0.166667", "0.166667"),
+        ("0.166667", "0.5"),
+        ("0.5", "0.166667"),
+        ("0.5", "0.5"),
+    }

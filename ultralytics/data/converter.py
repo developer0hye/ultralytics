@@ -257,7 +257,7 @@ def convert_coco(
         labels_dir (str, optional): Path to directory containing COCO dataset annotation files.
         save_dir (str, optional): Path to directory to save results to.
         use_segments (bool, optional): Whether to include segmentation masks in the output. Polygon lists and COCO RLE
-            masks (decoded with faster-coco-eval to their outer contours) are written as one polygon per instance,
+            masks (decoded with ultrafast-pycocotools to their outer contours) are written as one polygon per instance,
             joining multi-part objects; annotations without a usable outline get a box-shaped polygon.
         use_keypoints (bool, optional): Whether to include keypoint annotations in the output. Annotations without any
             labeled keypoint are skipped, as COCO keypoint evaluation ignores them.
@@ -301,8 +301,8 @@ def convert_coco(
         if use_segments and any(
             isinstance(a.get("segmentation"), dict) and not a.get("iscrowd") for a in data["annotations"]
         ):
-            check_requirements("faster-coco-eval>=1.6.7")  # decodes RLE masks
-            from faster_coco_eval.core.mask import decode, segmToRle
+            check_requirements("ultrafast-pycocotools>=0.1.15")  # decodes RLE masks
+            from ultrafast_pycocotools.mask import decode
 
         dropped = False
         # Write labels file
@@ -337,7 +337,7 @@ def convert_coco(
                 if use_segments:
                     seg = ann.get("segmentation")
                     if isinstance(seg, dict) and seg.get("size") == [h, w]:  # RLE mask, decode its outer contours
-                        mask = decode(segmToRle(seg, w, h))
+                        mask = decode(seg)
                         contours = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
                         seg = [c.ravel().tolist() for c in contours]
                     polygons = (

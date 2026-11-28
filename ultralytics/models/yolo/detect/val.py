@@ -170,7 +170,7 @@ class DetectionValidator(BaseValidator):
             key = self._annotation_file, frozenset(selected)
             if key not in self._coco_cache:
                 if self.args.task == "segment" and not check_requirements(
-                    "faster-coco-eval>=1.6.7", install=not self.training
+                    "ultrafast-pycocotools>=0.1.15", install=not self.training
                 ):
                     LOGGER.warning("COCO mask decoder unavailable. Evaluating boxes and masks with YOLO text labels.")
                 else:
@@ -681,7 +681,7 @@ class DetectionValidator(BaseValidator):
         iou_types: str | list[str] = "bbox",
         suffix: str | list[str] = "Box",
     ) -> dict[str, Any]:
-        """Evaluate COCO/LVIS or custom COCO-format detection metrics using faster-coco-eval.
+        """Evaluate COCO/LVIS or custom COCO-format detection metrics using ultrafast-pycocotools.
 
         Args:
             stats (dict[str, Any]): Dictionary to store computed metrics and statistics.
@@ -695,22 +695,22 @@ class DetectionValidator(BaseValidator):
         """
         # single_cls predictions all carry one category, which COCO/LVIS annotations cannot score
         if len(self.jdict) and (self.gdict or ((self.is_coco or self.is_lvis) and not self.args.single_cls)):
-            LOGGER.info("\nEvaluating faster-coco-eval mAP...")
+            LOGGER.info("\nEvaluating ultrafast-pycocotools mAP...")
             try:
                 for x in pred_json, anno_json:
                     if isinstance(x, (str, Path)):
                         assert Path(x).is_file(), f"{x} file not found"
                 iou_types = [iou_types] if isinstance(iou_types, str) else iou_types
                 suffix = [suffix] if isinstance(suffix, str) else suffix
-                check_requirements("faster-coco-eval>=1.6.7")
-                from faster_coco_eval import COCO, COCOeval_faster
+                check_requirements("ultrafast-pycocotools>=0.1.15")
+                from ultrafast_pycocotools import COCO, COCOeval
 
                 anno = getattr(self, "_coco_api", None) or COCO(anno_json)
                 self._coco_api = anno
                 pred = anno.loadRes(pred_json)
                 for i, iou_type in enumerate(iou_types):
-                    val = COCOeval_faster(
-                        anno, pred, iouType=iou_type, lvis_style=self.is_lvis, print_function=LOGGER.info
+                    val = COCOeval(
+                        anno, pred, iou_type, lvis_style=self.is_lvis, lvis_protocol="coco", print_function=LOGGER.info
                     )
                     val.params.imgIds = (
                         anno.getImgIds()
@@ -739,5 +739,5 @@ class DetectionValidator(BaseValidator):
                 if self.is_lvis:
                     stats["fitness"] = stats["metrics/mAP50-95(B)"]  # always use box mAP50-95 for fitness
             except Exception as e:
-                LOGGER.warning(f"faster-coco-eval unable to run: {e}")
+                LOGGER.warning(f"ultrafast-pycocotools unable to run: {e}")
         return stats

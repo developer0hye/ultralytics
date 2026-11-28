@@ -351,7 +351,7 @@ Not without custom code. The default training pipeline expects YOLO `.txt` label
 
 ### Can I convert COCO segmentation annotations to YOLO format?
 
-Yes, use `use_segments=True` when calling `convert_coco()` to include segmentation masks in the converted YOLO labels. Polygon segmentations are converted directly, and run-length encoded (RLE) masks, compressed or uncompressed, are decoded with `faster-coco-eval` (installed automatically when a JSON file contains them) to the outer outlines of their regions. An object split into several polygons or mask regions is joined into one polygon row, and because YOLO polygons cannot hold holes, mask holes are filled. Crowd annotations (`iscrowd: 1`) are skipped. This produces label files compatible with [YOLO segmentation models](../tasks/segment.md):
+Yes, use `use_segments=True` when calling `convert_coco()` to include segmentation masks in the converted YOLO labels. Polygon segmentations are converted directly, and run-length encoded (RLE) masks, compressed or uncompressed, are decoded with `ultrafast-pycocotools` (installed automatically when a JSON file contains them) to the outer outlines of their regions. An object split into several polygons or mask regions is joined into one polygon row, and because YOLO polygons cannot hold holes, mask holes are filled. Crowd annotations (`iscrowd: 1`) are skipped. This produces label files compatible with [YOLO segmentation models](../tasks/segment.md):
 
 ```python
 from ultralytics.data.converter import convert_coco

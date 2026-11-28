@@ -1147,7 +1147,7 @@ class DetMetrics(SimpleClass, DataExportMixin):
             target classes, and target images.
         nt_per_class (np.ndarray): Number of targets per class.
         nt_per_image (np.ndarray): Number of images containing each class.
-        area_ap (dict[str, float]): Small, medium and large object mAP from faster-coco-eval when `save_json=True`.
+        area_ap (dict[str, float]): Small, medium and large object mAP from ultrafast-pycocotools when `save_json=True`.
 
     Methods:
         update_stats: Update statistics by appending new values to existing stat collections.

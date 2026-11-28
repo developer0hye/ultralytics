@@ -281,10 +281,12 @@ class SegmentationValidator(DetectionValidator):
 
     def _coco_task_overlap(self, anns, predn, idx, crowd):
         """Decode original COCO annotations and compare their pixels with the masks used by JSON export."""
-        from faster_coco_eval.core.mask import decode, segmToRle
+        from ultrafast_pycocotools.mask import decode, frPyObjects, merge
 
         masks = predn["masks"]
         h, w = masks.shape[-2:]
-        gt = decode([segmToRle(a["segmentation"], w, h) for a in anns]).transpose(2, 0, 1)
+        segments = [a["segmentation"] for a in anns]
+        gt = decode([merge(frPyObjects(seg, h, w)) if isinstance(seg, list) else seg for seg in segments])
+        gt = gt.transpose(2, 0, 1)
         inter, g, d = _mask_areas(torch.from_numpy(gt).to(masks.device).flatten(1), masks[idx.tolist()].flatten(1))
         return self._coco_iou(inter.cpu().numpy().astype(np.float64), g.cpu().numpy(), d.cpu().numpy(), crowd)
