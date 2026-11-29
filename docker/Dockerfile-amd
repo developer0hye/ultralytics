@@ -39,7 +39,7 @@ ADD https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt .
 # Install pip packages into the base image's /opt/venv, which already holds ROCm PyTorch (no --system)
 # migraphx-libs provides the MIGraphX EP plugin's C library; libamdhip64.so.7 comes from the base image
 RUN python -m pip install --no-cache-dir uv && \
-    uv pip install --no-cache -e "." albumentations "ultrafast-pycocotools>=0.1.15" && \
+    uv pip install --no-cache -e "." albumentations "ultrafast-pycocotools>=0.1.16" && \
     uv pip install --no-cache "onnxruntime-ep-migraphx==1.0.0+rocm10.0.0" "migraphx-libs==2.17.0+rocm10.0.0" \
       --extra-index-url https://stable.repo.amd.com/rocm/onnxruntime/whl-next/ \
       --extra-index-url https://stable.repo.amd.com/rocm/migraphx/whl-next/ --index-strategy unsafe-best-match && \

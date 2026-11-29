@@ -170,7 +170,7 @@ class DetectionValidator(BaseValidator):
             key = self._annotation_file, frozenset(selected)
             if key not in self._coco_cache:
                 if self.args.task == "segment" and not check_requirements(
-                    "ultrafast-pycocotools>=0.1.15", install=not self.training
+                    "ultrafast-pycocotools>=0.1.16", install=not self.training
                 ):
                     LOGGER.warning("COCO mask decoder unavailable. Evaluating boxes and masks with YOLO text labels.")
                 else:
@@ -702,7 +702,7 @@ class DetectionValidator(BaseValidator):
                         assert Path(x).is_file(), f"{x} file not found"
                 iou_types = [iou_types] if isinstance(iou_types, str) else iou_types
                 suffix = [suffix] if isinstance(suffix, str) else suffix
-                check_requirements("ultrafast-pycocotools>=0.1.15")
+                check_requirements("ultrafast-pycocotools>=0.1.16")
                 from ultrafast_pycocotools import COCO, COCOeval
 
                 anno = getattr(self, "_coco_api", None) or COCO(anno_json)

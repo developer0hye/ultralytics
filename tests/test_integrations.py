@@ -129,7 +129,7 @@ def test_triton(tmp_path, isolated_model):
 
 
 @pytest.mark.skipif(
-    not check_requirements("ultrafast-pycocotools>=0.1.15", install=False), reason="ultrafast-pycocotools not installed"
+    not check_requirements("ultrafast-pycocotools>=0.1.16", install=False), reason="ultrafast-pycocotools not installed"
 )
 def test_ultrafast_pycocotools(tmp_path):
     """Compare native box, mask and keypoint AP on a COCO image with a crowd and people without labeled keypoints."""
@@ -163,7 +163,7 @@ def test_ultrafast_pycocotools(tmp_path):
 
 
 @pytest.mark.skipif(
-    not check_requirements("ultrafast-pycocotools>=0.1.15", install=False), reason="ultrafast-pycocotools not installed"
+    not check_requirements("ultrafast-pycocotools>=0.1.16", install=False), reason="ultrafast-pycocotools not installed"
 )
 def test_convert_coco_rle_masks(tmp_path):
     """Require equivalent outlines for compressed and uncompressed COCO RLE."""

@@ -301,7 +301,7 @@ def convert_coco(
         if use_segments and any(
             isinstance(a.get("segmentation"), dict) and not a.get("iscrowd") for a in data["annotations"]
         ):
-            check_requirements("ultrafast-pycocotools>=0.1.15")  # decodes RLE masks
+            check_requirements("ultrafast-pycocotools>=0.1.16")  # decodes RLE masks
             from ultrafast_pycocotools.mask import decode
 
         dropped = False
