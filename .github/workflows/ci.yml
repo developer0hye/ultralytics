@@ -184,7 +184,7 @@ jobs:
           fi
           uv pip install -e ".[${{ matrix.extras || 'export-base,export-openvino,solutions' }}]" \
             $torch aiohttp pytest-cov pytest-xdist "git+https://github.com/ultralytics/CLIP.git" \
-            ${{ matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && '"ultrafast-pycocotools>=0.1.16"' || '' }} \
+            ${{ matrix.os == 'ubuntu-latest' && (matrix.python == '3.13' || matrix.python == '3.15') && '"ultrafast-pycocotools>=0.1.16" --only-binary ultrafast-pycocotools' || '' }} \
             --torch-backend cpu
       - name: Check environment
         run: |
